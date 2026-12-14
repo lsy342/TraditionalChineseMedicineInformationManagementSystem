@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}中药材列表{% endblock %}
+{% block body %}
+<div class="title">
+    <h1>中药材列表</h1>
+    {% if current_user.is_authenticated and current_user.is_admin %}
+        <button id="admin-btn" class="admin-btn" onclick="openAdminModal()">管理员操作</button>
+    {% endif %}
+</div>
+<div class="content">
+    <ul>
+        {% for medicine in medicines %}
+        <li class="item_li">
+            <div class="item_img">
+                <a href="{{ url_for('public.medicine_detail', medicine_name=medicine[1]) }}"><img src={{'../static/images/medicine/' + medicine[0]|string + '.jpg'}}> </a>
+            </div>
+            <div class="item_name">
+                <a href="{{ url_for('public.medicine_detail', medicine_name=medicine[1]) }}">{{ medicine[1] }}</a>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+
+<!-- 分页导航 -->
+<div class="page">
+    <a href="{{ url_for('public.medicine', page=1) }}">第一页</a>
+
+    {% if page > 1 %}
+    <a href="{{ url_for('public.medicine', page=page-1) }}">上一页</a>
+    {% endif %}
+
+    <span>第 {{ page }} 页 / 共 {{ total_pages }} 页</span>
+
+    {% if page < total_pages %}
+    <a href="{{ url_for('public.medicine', page=page+1) }}">下一页</a>
+    {% endif %}
+
+    <a href="{{ url_for('public.medicine', page=total_pages) }}">最后一页</a>
+</div>
+
+<!-- 模态窗口 -->
+<div id="admin-modal" style="font-size: 10px; display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:90%; background:white; padding:20px; border:1px solid #ccc; border-radius:10px; box-shadow:0 4px 8px rgba(0,0,0,0.2); z-index:1000;">
+    <h2>管理员操作</h2>
+    <!-- 动态表格 -->
+    <table id="admin-table" border="1" style="width:100%; text-align:left; border-collapse:collapse">
+        <thead>
+            <tr>
+                <th>编号</th>
+                <th>名称</th>
+                <th>英文</th>
+                <th>别名</th>
+                <th>功效</th>
+                <th>经脉</th>
+                <th>主治</th>
+                <th>用法用量</th>
+                <th>注意禁忌</th>
+                <th>性味</th>
+                <th>归经</th>
+                <th>图片</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- 动态数据将通过 JavaScript 添加 -->
+        </tbody>
+    </table>
+    <div class="modal-pagination" style="text-align:center; margin-top:10px;">
+        <button id="first-page" onclick="fetchMedicines(1)">第一页</button>
+        <button id="prev-page" onclick="changePage(-1)">上一页</button>
+        <span id="current_page">第 1 页</span>
+        <button id="next-page" onclick="changePage(1)">下一页</button>
+        <button id="last-page" onclick="changePage('lastPage')">最后一页</button>
+    </div>
+    <br>
+    <button onclick="addRow()">添加药材</button>
+    <button onclick="closeAdminModal()">关闭</button>
+    <input type="file" id="image-uploader" style="display: none;">
+</div>
+
+<script src={{ url_for('static', filename='js/admin_medicine.js') }}></script>
+{% endblock %}

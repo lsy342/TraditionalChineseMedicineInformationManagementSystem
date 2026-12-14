@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ prescription.名称 }}{% endblock %}
+{% block body %}
+<div class="content">
+    <div class="detail_introduction" style="position: relative;">
+        <div id="favorite-container" style="position: absolute; top: 10px; right: 10px;">
+            <span style="margin-right: 10px; font-size: 13.34px;">👁️ {{ current_views }} 人浏览</span>
+            <button id="favorite-btn" onclick="toggleFavorite()" style="background: none; border: none; cursor: pointer;">
+                <span id="favorite-icon" style="color: gold;">☆</span>
+                <span id="favorite-text">收藏</span>
+            </button>
+        </div>
+        <h1>{{ prescription.名称 }}</h1>
+        <p>出处：{{ prescription.出处 }}</p>
+        <p>组成：{{ prescription.组成 }}</p>
+
+    </div>
+    <div class="detail_img">
+        <img src={{'../static/images/prescription/' + prescription.编号|string + '.jpg'}}>
+        <div class="item_name">
+            <p style="margin: 0">{{ prescription.名称 }}</p>
+        </div>
+    </div>
+    <div class="detail_introduction" style="width: 1500px">
+        <h2>主治</h2>
+        <p>{{ prescription.主治 }}</p>
+        <h2>用法</h2>
+        <p>{{ prescription.用法 }}</p>
+    </div>
+</div>
+
+<script>
+    // 初始是否已收藏（由后端模板判断生成）
+    let isFavorited = {{ is_favorited | tojson }};  // True or False from Flask context
+    const itemType = "{{ type }}";  // 'medicine', 'prescription', or 'disease'
+    const itemId = "{{ item_id }}"; // 对应编号，如 101001
+
+    function updateFavoriteButton() {
+        const icon = document.getElementById('favorite-icon');
+        const text = document.getElementById('favorite-text');
+        if (isFavorited) {
+            icon.textContent = '★';
+            text.textContent = '已收藏';
+        } else {
+            icon.textContent = '☆';
+            text.textContent = '收藏';
+        }
+    }
+
+    async function toggleFavorite() {
+        const url = isFavorited ? '/remove_favorite' : '/add_favorite';
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                type: itemType,
+                id: itemId
+            })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            isFavorited = !isFavorited;
+            updateFavoriteButton();
+        } else {
+            alert(result.message || '操作失败');
+        }
+    }
+
+    // 页面加载时初始化按钮状态
+    document.addEventListener('DOMContentLoaded', updateFavoriteButton);
+</script>
+{% endblock %}

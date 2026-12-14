@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %} {% endblock %}</title>
+    <link rel="stylesheet" href="../static/css/base.css">
+    {% block head %}{% endblock %}
+</head>
+<body>
+<div class="over_nav">
+    <div class="left">
+        <a href={{ url_for('public.index') }}><img src="../static/images/logo2.jpg" alt="中医药信息管理系统"></a>
+    </div>
+    <div class="right">
+        {% if current_user.is_authenticated %}
+            <div class="login">
+                {% if current_user.is_authenticated and current_user.is_admin %}
+                <button id="admin-btn" class="admin-btn" style="height: 26px" onclick="openUserModal()">用户管理</button>
+                <button id="qa-manage-btn" class="admin-btn" style="height: 26px" onclick="openQAModal()">问答管理</button>
+                {% endif %}
+                <span>{{ current_user.username }}</span>
+                <a href={{ url_for('public.favorites') }}>收藏夹</a>
+                <a href={{ url_for('public.history') }}>历史记录</a>
+                <a href={{ url_for('public.logout') }}>退出登录</a>
+            </div>
+        {% else %}
+            <div class="login">
+                <a href={{ url_for('public.register') }}>注册</a>
+                <a href={{ url_for('public.login') }}>登录</a>
+            </div>
+        {% endif %}
+            <form action="/search/keyword" method="get">
+                <div class="search">
+                    <input type="text" name="keyword" placeholder="请输入关键字..." >
+                    <button type="submit">搜索</button>
+                </div>
+                <div class="radio-group">
+                    <label><input type="radio" name="category" value="all" checked>全部</label>
+                    <label><input type="radio" name="category" value="medicine">中药材</label>
+                    <label><input type="radio" name="category" value="prescription">经典验方</label>
+                    <label><input type="radio" name="category" value="disease">常见疾病</label>
+                </div>
+            </form>
+    </div>
+</div>
+<nav>
+    <ul class="nav_ul">
+        <li>
+            <a href={{ url_for('public.index') }} class='{% if active_page == 'index' %}active{% endif %}'>首页</a>
+        </li>
+        <li>
+            <a href={{ url_for('public.medicine') }} class='{% if active_page == 'medicine' %}active{% endif %}'>中药材</a>
+        </li>
+        <li>
+            <a href={{ url_for('public.prescription') }} class='{% if active_page == 'prescription' %}active{% endif %}'>经典验方</a>
+        </li>
+    <li>
+            <a href={{ url_for('public.disease') }} class='{% if active_page == 'disease' %}active{% endif %}'>常见疾病</a>
+        </li>
+        <li>
+            <a href={{ url_for('public.ai') }} class='{% if active_page == 'ai' %}active{% endif %}'>方荐AI</a>
+        </li>
+    </ul>
+</nav>
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <ul>
+            {% for category, message in messages %}
+                <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endwith %}
+</body>
+<body>
+    <!-- 用户模态窗口 -->
+    <div id="user-modal" class="admin-modal">
+        <h2>用户管理</h2>
+        <!-- 动态表格 -->
+        <table id="user-table" border="1" style="width:100%; text-align:left; border-collapse:collapse">
+            <thead>
+                <tr>
+                    <th>邮箱</th>
+                    <th>用户名</th>
+                    <th>密码</th>
+                    <th>管理员权限</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- 动态数据将通过 JavaScript 添加 -->
+            </tbody>
+        </table>
+        <div class="modal-pagination" style="text-align:center; margin-top:10px;">
+            <button id="first-page" onclick="fetchUsers(1)">第一页</button>
+            <button id="prev-page" onclick="changePage2(-1)">上一页</button>
+            <span id="current-page">第 1 页</span>
+            <button id="next-page" onclick="changePage2(1)">下一页</button>
+            <button id="last-page" onclick="changePage2('lastPage')">最后一页</button>
+        </div>
+        <br>
+        <button onclick="addUser()">添加用户</button>
+        <button onclick="closeUserModal()">关闭</button>
+    </div>
+        <!-- 问答模态窗口 -->
+    <div id="qa-modal" class="admin-modal">
+        <h2>问答管理</h2>
+        <!-- 动态表格 -->
+        <table id="qa-table" border="1" style="width:100%; text-align:left; border-collapse:collapse">
+            <thead>
+                <tr>
+                    <th>编号</th>
+                    <th>用户邮箱</th>
+                    <th>条目类型</th>
+                    <th>条目编号</th>
+                    <th>问题</th>
+                    <th>回答</th>
+                    <th>问题提交时间</th>
+                    <th>问题回答时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- 动态数据将通过 JavaScript 添加 -->
+            </tbody>
+        </table>
+        <div class="modal-pagination" style="text-align:center; margin-top:10px;">
+            <button id="first-page" onclick="fetchQAs(1)">第一页</button>
+            <button id="prev-page" onclick="changePage3(-1)">上一页</button>
+            <span id="current-page">第 1 页</span>
+            <button id="next-page" onclick="changePage3(1)">下一页</button>
+            <button id="last-page" onclick="changePage3('lastPage')">最后一页</button>
+        </div>
+        <br>
+        <button onclick="addUser()">添加问题</button>
+        <button onclick="closeQAModal()">关闭</button>
+    </div>
+
+    {% block body %} {% endblock %}
+
+    <script src="{{ url_for('static', filename='js/admin_qa.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin_user.js') }}"></script>
+
+</body>
+</html>

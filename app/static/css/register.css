@@ -1,0 +1,36 @@
+.register {
+    padding-top: 20px;
+    width: 408px;
+    margin: 0 auto;
+}
+
+.register label {
+    display: block;
+    margin: 30px 0 10px 0;
+}
+
+.register input {
+    width: 400px;
+    height: 30px;
+}
+
+button {
+    height: 35px;
+}
+
+.button_submit {
+    width: 407px;
+}
+
+.button_captcha {
+    margin-left: 5px;
+    width: 87px;
+}
+
+.error {
+    color: red;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}注册{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/register.css') }}">
+{% endblock %}
+{% block body %}
+    <div class="register">
+        <form method="post" novalidate>
+            <!-- CSRF Token -->
+            {{ form.hidden_tag() }}
+
+            <div>
+                <label for="email">{{ form.email.label }}</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <p class="error">{{ form.email.errors[0] }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label for="email">{{ form.captcha.label }}</label>
+                {{ form.captcha(style="width: 300px") }}
+                <button type="button" class="button_captcha">获取验证码</button>
+                {% if form.captcha.errors %}
+                    <p class="error">{{ form.captcha.errors[0] }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label for="email">{{ form.username.label }}</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <p class="error">{{ form.username.errors[0] }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label for="email">{{ form.password.label }}</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <p class="error">{{ form.password.errors[0] }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label for="email">{{ form.confirm_password.label }}</label>
+                {{ form.confirm_password }}
+                {% if form.confirm_password.errors %}
+                    <p class="error">{{ form.confirm_password.errors[0] }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="register_detail"></label>
+                {{ form.register_submit(class="register_submit") }}
+            </div>
+        </form>
+    <script src="{{ url_for('static', filename='js/register.js') }}"></script>
+    </div>
+{% endblock %}

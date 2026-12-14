@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}{{ medicine.名称 }}{% endblock %}
+{% block body %}
+<div class="content">
+    <div class="detail_introduction" style="position: relative;">
+        <div id="favorite-container" style="position: absolute; top: 10px; right: 10px;">
+            <span style="margin-right: 10px; font-size: 13.34px;">👁️ {{ current_views }} 人浏览</span>
+            <button id="favorite-btn" onclick="toggleFavorite()" style="background: none; border: none; cursor: pointer;">
+                <span id="favorite-icon" style="color: gold;">☆</span>
+                <span id="favorite-text">收藏</span>
+            </button>
+        </div>
+        <h1>{{ medicine.名称 }}</h1>
+        <p>英文：{{ medicine.英文 }}</p>
+        <p>别名：{{ medicine.别名 }}</p>
+        <p>功效：{{ medicine.功效 }}</p>
+        <p>经脉：{{ medicine.经脉 }}</p>
+        <p>性味：{{ medicine.性味 }}</p>
+        <p>归经：{{ medicine.归经 }}</p>
+    </div>
+    <div class="detail_img">
+        <img src="{{'../static/images/medicine/' + medicine.编号|string + '.jpg'}}">
+        <div class="item_name">
+            <p style="margin: 0">{{ medicine.名称 }}</p>
+        </div>
+    </div>
+    <div class="detail_introduction" style="width: 1500px">
+        <h2>主治</h2>
+        <p>{{ medicine.主治 }}</p>
+        <h2>用法用量</h2>
+        <p>{{ medicine.用法用量 }}</p>
+        <h2>注意禁忌</h2>
+        <p>{{ medicine.注意禁忌 }}</p>
+    </div>
+    <div class="detail_introduction" style="width: 1500px">
+        <h2>你问我答</h2>
+        {% if current_user.is_authenticated %}
+        <div class="question-form">
+          <textarea id="question" placeholder="请输入您的问题"></textarea>
+          <div class="submit-container"><button onclick="submitQuestion()">提交问题</button></div>
+        </div>
+        <script>
+        function submitQuestion() {
+            const question = document.getElementById('question').value.trim();
+            if (!question) {
+                alert('问题不能为空');
+                return;
+            }
+            fetch('/ask_question', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: new URLSearchParams({
+                    item_type: '{{ type }}',
+                    item_id: '{{ item_id }}',
+                    question: question
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+            alert(data.message);
+            if (data.success) {
+                location.reload(); // 正常刷新
+            }
+        });
+
+        }
+        </script>
+        {% else %}
+        <p>请 <a href="{{ url_for('public.login') }}">登录</a> 后再提问!</p>
+        {% endif %}
+        <div class="qa-section">
+            <ul>
+            {% for q in qa_list %}
+            <li>
+                <div>
+                    <p><img src="../static/images/question.png"> {{ q.question }}<br></p>
+                </div>
+                {% if q.answer %}
+                <div>
+                    <p style="font-size: 16px;"><img src="../static/images/answer.png">{{ q.answer }}</p>
+                </div>
+                {% else %}
+                <div>
+                    <p style="padding-left: 48px"><em>管理员暂未回答</em></p>
+                </div>
+                {% endif %}
+            </li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 初始是否已收藏（由后端模板判断生成）
+    let isFavorited = {{ is_favorited | tojson }};  // True or False
+    const itemType = "{{ type }}";  // 'medicine', 'prescription', or 'disease'
+    const itemId = "{{ item_id }}"; // 对应编号，如 101001
+
+    function updateFavoriteButton() {
+        const icon = document.getElementById('favorite-icon');
+        const text = document.getElementById('favorite-text');
+        if (isFavorited) {
+            icon.textContent = '★';
+            text.textContent = '已收藏';
+        } else {
+            icon.textContent = '☆';
+            text.textContent = '收藏';
+        }
+    }
+
+    async function toggleFavorite() {
+        const url = isFavorited ? '/remove_favorite' : '/add_favorite';
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                type: itemType,
+                id: itemId
+            })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            isFavorited = !isFavorited;
+            updateFavoriteButton();
+        } else {
+            alert(result.message || '操作失败');
+        }
+    }
+    // 页面加载时初始化按钮状态
+    document.addEventListener('DOMContentLoaded', updateFavoriteButton);
+</script>
+{% endblock %}

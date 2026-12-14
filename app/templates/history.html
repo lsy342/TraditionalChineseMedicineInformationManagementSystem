@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}历史记录{% endblock %}
+{% block body %}
+<div class="title">
+    <h1> 历史记录 </h1>
+</div>
+<div class="content">
+    <ul>
+        {% for result in history %}
+        <li class="item_li">
+            {% if result.item_type == 'medicine' %}
+                <div class="item_img">
+                    <a href="{{ url_for('public.medicine_detail', medicine_name=result.item_name) }}"><img src={{'../static/images/medicine/' + result.item_id|string + '.jpg'}}> </a>
+                </div>
+                <div class="item_name">
+                    <a href="{{ url_for('public.medicine_detail', medicine_name=result.item_name) }}">{{ result.item_name }}</a>
+                </div>
+            {% elif result.item_type == 'prescription' %}
+                <div class="item_img">
+                    <a href="{{ url_for('public.prescription_detail', prescription_name=result.item_name) }}"><img src={{'../static/images/prescription/' + result.item_id|string + '.jpg'}}> </a>
+                </div>
+                <div class="item_name">
+                    <a href="{{ url_for('public.prescription_detail', prescription_name=result.item_name) }}">{{ result.item_name }}</a>
+                </div>
+            {% else %}
+                <div class="item_img">
+                    <a href="{{ url_for('public.disease_detail', disease_name=result.item_name) }}"><img src={{'../static/images/disease/' + result.item_id|string + '.jpg'}}> </a>
+                </div>
+                <div class="item_name">
+                    <a href="{{ url_for('public.disease_detail', disease_name=result.item_name) }}">{{ result.item_name }}</a>
+                </div>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+
+<!-- 分页导航 -->
+<div class="page">
+    <a href="{{ url_for('public.search', keyword=keyword, page=1) }}">第一页</a>
+
+    {% if page > 1 %}
+    <a href="{{ url_for('public.search', keyword=keyword, page=page-1) }}">上一页</a>
+    {% endif %}
+
+    <span>第 {{ page }} 页 / 共 {{ total_pages }} 页</span>
+
+    {% if page < total_pages %}
+    <a href="{{ url_for('public.search', keyword=keyword, page=page+1) }}">下一页</a>
+    {% endif %}
+
+    <a href="{{ url_for('public.search', keyword=keyword, page=total_pages) }}">最后一页</a>
+</div>
+{% endblock %}
