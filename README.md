@@ -1,2 +1,9 @@
-# -TraditionalChineseMedicineInformationManagementSystem
-信息管理系统、Flask
+# 中医药信息管理系统
+⚡技术
+=================
+Flask、MySQL、Redis、SQLAlchemy
+👋简介
+=================
+本系统以中药材、经典验方与常见疾病为核心数据对象，提供信息浏览、查询、管理、智能推荐等功能。系统采用 Flask 框架构建后端，结合 SQLAlchemy 实现与 MySQL 数据库的交互，并集成 Flask-Login、Flask-Mail 等模块以完成用户认证和邮件验证功能。前端使用 HTML、CSS 与 JavaScript 共构建响应式页面，通过 AJAX 实现与后端的数据交互。在数据处理方面，系统基于 Jieba 中文分词技术，对中医药文本进行预处理，并结合规则匹配、TF-IDF 与权重计算，实现了初步的智能推荐功能。
+💻功能
+=================
