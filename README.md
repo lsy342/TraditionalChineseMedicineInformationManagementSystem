@@ -1,4 +1,7 @@
 # 中医药信息管理系统
+
+# [毕业设计详细说明](docs/毕业设计说明.md)
+
 ⚡技术
 =================
 Python、Flask、Flask-SQLAlchemy、MySQL、Redis、Flask-Mail、BeautifulSoup
