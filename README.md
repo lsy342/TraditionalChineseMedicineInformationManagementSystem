@@ -1,7 +1,7 @@
 # 中医药信息管理系统
 ⚡技术
 =================
-Flask、MySQL、Redis、SQLAlchemy
+Python、Flask、Flask-SQLAlchemy、MySQL、Redis、Flask-Mail、BeautifulSoup
 
 👋简介
 =================
@@ -9,3 +9,8 @@ Flask、MySQL、Redis、SQLAlchemy
 
 💻功能
 =================
+基于 Flask 应用工厂和 Blueprint 组织项目结构，使用 Flask-SQLAlchemy 设计用户、中药、疾病、方剂等数据模型，实现用户端信息查询及后台数据管理功能。
+使用 MySQL 存储业务数据，实现数据增删改查、条件筛选和分页查询；结合 Flask-Login 实现用户登录管理，使用 Flask-Mail 实现邮箱验证码发送与验证。
+引入 Redis 实现中药详情缓存和邮箱验证码临时存储，通过设置过期时间管理缓存和验证码有效期。
+使用 Requests 和 BeautifulSoup 采集中药百科网页数据，提取中药名称、功效、经脉、主治等信息及图片，并将结构化数据写入 MySQL。
+基于 Jieba 分词、关键词匹配、同义词扩展、加权评分和 TF-IDF 余弦相似度，实现中药信息匹配与推荐功能。
